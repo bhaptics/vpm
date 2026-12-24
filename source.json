@@ -15,6 +15,7 @@
     "bannerUrl":"banner.png",
     "githubRepos":[
         "bhaptics/vrchat-avatar",
+        "bhaptics/vrchat-world",
         "hai-vr/av3-animator-as-code",
         "hai-vr/animator-as-code-vrchat"
     ]
