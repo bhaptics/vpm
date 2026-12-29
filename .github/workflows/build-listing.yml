@@ -4,7 +4,16 @@ on:
   workflow_dispatch:
   push:
     branches: main
-    paths: source.json
+    paths:
+      - source.json
+      - index.html
+      - src/**
+      - public/**
+      - scripts/validate-listing.mjs
+      - package*.json
+      - tsconfig.json
+      - vite.config.ts
+      - .github/workflows/build-listing.yml
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -44,10 +53,30 @@ jobs:
             ~/.nuget/packages
           key: ${{ runner.os }}-${{ hashFiles('**/global.json', '**/*.csproj') }}
 
+      # The listing generator also reads these two templates after saving index.json.
+      - name: Prepare empty templates for the listing generator
+        run: |
+          mkdir -p Website
+          touch Website/index.html Website/app.js
+
       - name: Build Package Version Listing
         run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build website with the generated listing
+        run: |
+          cp Website/index.json public/index.json
+          npm ci
+          npm run build
+
+      - name: Validate package listing against production
+        run: node scripts/validate-listing.mjs dist/index.json
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -55,7 +84,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{env.listPublishDirectory}}
+          path: dist
 
       - name: Deploy to GitHub Pages
         id: deployment
