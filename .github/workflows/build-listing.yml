@@ -9,6 +9,7 @@ on:
       - index.html
       - src/**
       - public/**
+      - scripts/validate-listing.mjs
       - package*.json
       - tsconfig.json
       - vite.config.ts
@@ -73,6 +74,9 @@ jobs:
           cp Website/index.json public/index.json
           npm ci
           npm run build
+
+      - name: Validate package listing against production
+        run: node scripts/validate-listing.mjs dist/index.json
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
